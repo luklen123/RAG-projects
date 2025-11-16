@@ -1,0 +1,117 @@
+# -----------------------------
+#  PYTHON
+# -----------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+.env
+.venv
+venv/
+env/
+pip-wheel-metadata/
+*.sqlite3
+
+# Virtual environment files
+.env/
+.venv/
+venv/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Cache
+.cache/
+.python_cache/
+.mypy_cache/
+.pytest_cache/
+datasets_cache/
+embedding_cache/
+rag_cache/
+
+# -----------------------------
+#  RAG SPECIFIC
+# -----------------------------
+# Vector stores
+chroma/
+chromadb/
+faiss_index/
+faiss_store/
+weaviate_data/
+indices/
+vectorstore/
+*.faiss
+*.hnsw
+*.ann
+
+# Model weights
+models/
+model_weights/
+*.bin
+*.pt
+*.ckpt
+*.safetensors
+
+# Generated docs / chunks
+docs_chunks/
+data_chunks/
+split_docs/
+ingest_output/
+
+# Logs
+*.log
+logs/
+wandb/
+
+# -----------------------------
+#  NODE / FRONTEND (opcjonalnie)
+# -----------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.next/
+.out/
+*.tsbuildinfo
+.vercel/
+
+# -----------------------------
+#  OS / EDITORS
+# -----------------------------
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# VSCode
+.vscode/
+.env.local
+.env.development.local
+.env.production.local
+.env.test.local
+
+# JetBrains
+.idea/
+
+# -----------------------------
+#  OTHER
+# -----------------------------
+*.tmp
+*.temp

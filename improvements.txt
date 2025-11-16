@@ -1,0 +1,12 @@
+PROXY
+Zamień prosty rate-limit na Redis + sliding window lub token-bucket by działało w wielu instancjach.
+
+Zastąp cachetools plikiem Redis/Memcached dla trwałego cache i współdzielenia między instancjami.
+
+Dodaj Prometheus metrics i Grafana dashboard.
+
+Rozszerz logowanie — request id, trace id, structured logging.
+
+Wprowadź circuit-breaker (np. pybreaker) dla OpenAI jeśli błędów jest dużo.
+
+Sanityzacja promptów i polityki wysyłania danych na zewnątrz (anonymize/pseudonymize).
