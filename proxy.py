@@ -47,9 +47,9 @@ class GenerateRequest(BaseModel):
     temperature: Optional[float] = 0.5
     top_p: Optional[float] = 0.9
 
-def check_api_key(api_key: Optional[str]= Header(None)) -> bool:
+def check_api_key(x_api_key: Optional[str]= Header(None)) -> bool:
     if API_APIKEY and not DEV_MODE:
-        if not api_key or api_key != API_APIKEY:
+        if not x_api_key or x_api_key != API_APIKEY:
             raise HTTPException(status_code=401, detail="Unauthorized access")
     return True
 
