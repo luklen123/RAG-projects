@@ -110,8 +110,8 @@ async def generate(req: GenerateRequest, api_key: str = Depends(check_api_key)):
     base_msg = [{"role": "user", "content": req.prompt}]
 
     ollama_payload = {
-        "model": req.model or "gpt-oss:20b",
-        #"model": req.model or "gemma3:1b",
+        #"model": req.model or "gpt-oss:20b",
+        "model": req.model or "gemma3:1b",
         "prompt": req.prompt,
         "temperature": req.temperature,
         "stream": False
