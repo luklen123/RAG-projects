@@ -99,6 +99,7 @@ build/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+*.db
 
 # VSCode
 .vscode/
@@ -115,3 +116,5 @@ Desktop.ini
 # -----------------------------
 *.tmp
 *.temp
+
+/data
