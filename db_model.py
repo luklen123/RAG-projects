@@ -61,9 +61,23 @@ WHERE docs MATCH '{safe_query}'
 ORDER BY score DESC;
 """)
         results = self.cur.fetchall()
-        print(len(results))
-        for doc, id, text, score in results:
-            print(f"{doc}, {id}, {text}, SCORE:{score}")
+        return results
+
+    def bm25(self, query, limit=10):
+        query_words = query.split()
+        results = {}
+        for word in query_words:
+            result = self.searchbm25(word)
+            for doc, id, text, score in result:
+                #print(f"doc:{doc},id:{id},text:{text},score:{score}")
+                if doc not in results:
+                    results[doc] = score
+                else:
+                    results[doc] += score
+        return results    
+        
+
+
 
         # zrobić funkcje roboczą która wyszukuje pojedyncze słowo w bazie
         # funkcja główna będzie odpalać tą roboczą i sumować wyniki z poszczególnych 

@@ -30,8 +30,7 @@ class EmbeddingModel:
 
         return self.model.encode(text, convert_to_tensor=True)
 
-
-'''
+"""
 model = EmbeddingModel("intfloat/e5-base-v2")
 
 text1 = "Jaki kolor włosów ma Maja?"
@@ -41,8 +40,9 @@ text3 = "Karolina chodzi do szkoły podstawowej"
 emb1 = model.encode(text1)
 emb2 = model.encode(text2)
 emb3 = model.encode(text3)
+print(emb1.shape)
 
 print("sim(1,2):", model.cos_sim(emb1, emb2).item())
 print("sim(1,3):", model.cos_sim(emb1, emb3).item())
+"""
 
-'''
