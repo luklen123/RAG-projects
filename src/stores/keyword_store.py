@@ -1,6 +1,6 @@
-from dbm import sqlite3
+import sqlite3
 
-from models.chunk import Chunk, SearchHit
+from rag.models import Chunk, SearchHit
 
 
 
@@ -10,15 +10,16 @@ class KeywordStore:
         self.conn = sqlite3.connect(self.path)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("pragma journal_mode=WAL;")
-        self.conn.execute("""
-            CREATE VIRTUAL TABLE IF NOT EXISTS docs
-            USING fts5(
+        self.conn.execute(
+            """
+            CREATE VIRTUAL TABLE IF NOT EXISTS docs USING fts5(
                 doc_name UNINDEXED,
                 chunk_id UNINDEXED, 
-                text
+                text, 
+                tokenize = 'unicode61 remove_diacritics 2'
             );
-        """)
-        self.conn.tokenizer = 'unicode61 remove_diacritics 2'
+            """
+        )
         self.conn.commit()
 
 
@@ -30,15 +31,30 @@ class KeywordStore:
         self.conn.commit()
 
 
-    def delete_doument(self, doc_name: str) -> None:
+    def delete_document(self, doc_name: str) -> None:
         with self.conn:
             self.conn.execute("DELETE FROM docs WHERE doc_name = ?;", (doc_name,))
 
 
     def search(self, query: str, limit: int) -> list[SearchHit]:
-        pass
+        if not query.strip():
+            return []
+        
+        fts5_query = self._process_query(query)
+        rows = self.conn.execute(
+            """
+            SELECT doc_name, chunk_id, text, -bm25(docs) AS score
+            FROM docs 
+            WHERE docs MATCH ? 
+            ORDER BY score DESC
+            LIMIT ?
+            """, 
+            (fts5_query, limit)
+        ).fetchall()
 
+        return [SearchHit(doc_name=row['doc_name'], chunk_id=row['chunk_id'], text=row['text'], score=row['score']) for row in rows]
 
+    
     def count(self) -> int:
         return self.conn.execute("SELECT COUNT(*) FROM docs").fetchone()[0]
 
@@ -47,4 +63,15 @@ class KeywordStore:
         self.conn.close()
 
 
-    
+    def __enter__(self):
+        return self
+
+
+    def __exit__(self, exc_type, exc, tb):
+        self.close()
+
+
+    def _process_query(self, query: str) -> str:
+        words = query.split()
+        return " OR ".join('"' + w.replace('"', '""') + '"' for w in words)
+
