@@ -66,5 +66,7 @@ def percentile(values: list[float], p: int) -> float:
         raise ValueError(f"p must be between 1 and 99, got {p}")
     if not values:
         raise ValueError("values must not be empty")
-    return statistics.quantiles(values, n=100, method="inclusive")[p - 1]   
+    if len(values) == 1:
+        return float(values[0])
+    return statistics.quantiles(values, n=100, method="inclusive")[p - 1]  
 
