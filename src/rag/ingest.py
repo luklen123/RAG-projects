@@ -3,6 +3,7 @@ import logging
 
 from rag.chunking import chunk_text
 from rag.embeddings import Embedder
+from rag.models import Chunk
 from rag.stores.keyword_store import KeywordStore
 from rag.stores.vector_store import VectorStore
 
@@ -43,13 +44,38 @@ class Ingestor:
             logger.info("Ingested %s: %d chunks", doc_name, len(chunks))
         return len(chunks)
 
-    def ingest_many(self, documents: list[tuple[str, str]], batch_size: int = 256) -> int:
-        for i, doc_name, text in enumerate(documents):
-            chunks = chunk_text(text, doc_name, self.embedder.count_tokens, self.max_tokens, self.overlap)
+    def ingest_many(self, documents: list[tuple[str, str]], batch_size: int = 256, replace: bool = True) -> int:
+        if batch_size <= 0:
+            raise ValueError(f"batch_size must be positive, got {batch_size}")
+    
+        total_chunks = 0
+        for start in range(0, len(documents), batch_size):
+            batch = documents[start:start + batch_size]
 
-            chunk_texts = [c.text for c in chunks]
-            embeddings = self.embedder.encode_passages(chunk_texts)
+            chunks = []
+            for doc_name, text in batch:
+                chunks.extend(chunk_text(text, doc_name, self.embedder.count_tokens, self.max_tokens, self.overlap))
+
+            embeddings = self.embedder.encode_passages([c.text for c in chunks])
+
+            if replace:
+                for doc_name, _ in batch:
+                    self.keyword_store.delete_document(doc_name)
+                    self.vector_store.delete_document(doc_name)
+
+            if chunks:
+                self.keyword_store.add_chunks(chunks)
+                self.vector_store.add_chunks(chunks, embeddings)
+
             
+            total_chunks += len(chunks)
+            logger.info("Ingested %d / %d documents", min(start + batch_size, len(documents)), len(documents))
+
+        return total_chunks
+
+                
+
+
 
  
 
