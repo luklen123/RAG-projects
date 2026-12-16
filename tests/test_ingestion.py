@@ -160,3 +160,70 @@ def test_max_tokens_outside_model_limit_raises(stores, max_tokens):
 def test_invalid_overlap_raises_at_construction(stores, overlap):
     with pytest.raises(ValueError):
         make_ingestor(stores, max_tokens=10, overlap=overlap)
+
+
+# --- ingest_many ---------------------------------------------------------------------
+
+def docs(n: int, sentences_each: int = 2) -> list[tuple[str, str]]:
+    return [(f"doc{i}", sentences(sentences_each)) for i in range(n)]
+
+
+def test_ingest_many_indexes_all_documents(stores):
+    kw, vs = stores
+    n = make_ingestor(stores).ingest_many(docs(10), batch_size=4)
+    assert n == 10  # 2 sentences of 5 words -> 1 chunk per document
+    assert kw.count() == vs.count() == 10
+
+
+def test_ingest_many_calls_the_model_once_per_batch(stores):
+    embedder = FakeEmbedder()
+    make_ingestor(stores, embedder=embedder).ingest_many(docs(10), batch_size=4)
+    assert embedder.calls == 3  # batches of 4, 4 and 2 documents
+
+
+def test_ingest_many_matches_ingest_text(stores):
+    kw, vs = stores
+    with KeywordStore(":memory:") as kw2:
+        vs2 = VectorStore(QdrantClient(":memory:"), "chunks", DIM)
+        one_by_one = make_ingestor((kw2, vs2))
+        for name, text in docs(5, sentences_each=6):
+            one_by_one.ingest_text(name, text)
+        make_ingestor(stores).ingest_many(docs(5, sentences_each=6), batch_size=2)
+        for i in range(5):
+            assert doc_chunk_ids(kw, f"doc{i}") == doc_chunk_ids(kw2, f"doc{i}")
+        assert kw.count() == kw2.count() and vs.count() == vs2.count()
+
+
+def test_ingest_many_replaces_existing_documents(stores):
+    kw, vs = stores
+    ingestor = make_ingestor(stores)
+    ingestor.ingest_text("doc0", sentences(20))  # 10 chunks
+    ingestor.ingest_many(docs(3), batch_size=2)  # doc0 now has 1 chunk
+    assert doc_chunk_ids(kw, "doc0") == {0}
+    assert kw.count() == vs.count() == 3
+
+
+def test_ingest_many_without_replace_skips_deleting(stores):
+    kw, _ = stores
+    deleted = []
+    kw.delete_document = lambda name: deleted.append(name)
+    make_ingestor(stores).ingest_many(docs(3), replace=False)
+    assert deleted == []
+
+
+def test_ingest_many_embedding_failure_keeps_the_batch_untouched(stores):
+    kw, vs = stores
+    make_ingestor(stores).ingest_many(docs(3))
+    with pytest.raises(RuntimeError):
+        make_ingestor(stores, embedder=FakeEmbedder(fail=True)).ingest_many(docs(3, sentences_each=4))
+    assert kw.count() == vs.count() == 3
+
+
+def test_ingest_many_empty_list(stores):
+    assert make_ingestor(stores).ingest_many([]) == 0
+
+
+@pytest.mark.parametrize("batch_size", [0, -1])
+def test_ingest_many_invalid_batch_size(stores, batch_size):
+    with pytest.raises(ValueError):
+        make_ingestor(stores).ingest_many(docs(2), batch_size=batch_size)

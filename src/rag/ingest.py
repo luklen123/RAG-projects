@@ -43,6 +43,16 @@ class Ingestor:
             logger.info("Ingested %s: %d chunks", doc_name, len(chunks))
         return len(chunks)
 
+    def ingest_many(self, documents: list[tuple[str, str]], batch_size: int = 256) -> int:
+        for i, doc_name, text in enumerate(documents):
+            chunks = chunk_text(text, doc_name, self.embedder.count_tokens, self.max_tokens, self.overlap)
+
+            chunk_texts = [c.text for c in chunks]
+            embeddings = self.embedder.encode_passages(chunk_texts)
+            
+
+ 
+
 
     def ingest_file(self, path: str | Path, doc_name: str | None = None) -> int:
         path = Path(path)
