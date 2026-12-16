@@ -29,6 +29,9 @@ class Embedder:
         ).tolist()
     
 
+    def encode_query(self, texts: str) -> list[float]:
+        return self.encode_queries([texts])[0]
+
     def encode_queries(self, texts: list[str]) -> list[list[float]]:
         return self._encode(texts, prefix="query: ")
 
