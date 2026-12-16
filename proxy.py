@@ -10,6 +10,11 @@ from pydantic import BaseModel
 from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 
+from rag.config import settings
+
+if settings.openai_key is None or settings.api_key is None:
+    raise SystemExit("OPENAI_KEY and API_KEY must be set to run the proxy (see .env.example).")
+
 load_dotenv()
 
 #DEV MODE
