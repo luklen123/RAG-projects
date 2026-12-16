@@ -1,5 +1,0 @@
-W BM25
-Pojawiają się dziwne scory, wyszystkie ujemne 
-
-W SEMANTIC SEARCH 
-Wyszukanie wygląda w miarę git ale nadal nie jest do konca prawidlowe
