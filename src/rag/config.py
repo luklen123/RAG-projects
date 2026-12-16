@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     # Storage
     qdrant_host: str = "localhost"
     qdrant_port: int = 6333
+    insert_batch_size: int = 256
+
 
     # LLM Proxy
     ollama_url: str = "http://localhost:11434"
