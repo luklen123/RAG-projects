@@ -15,14 +15,13 @@ class Settings(BaseSettings):
     # Storage
     qdrant_host: str = "localhost"
     qdrant_port: int = 6333
-    insert_batch_size: int = 256
 
 
     # LLM Proxy
     ollama_url: str = "http://localhost:11434"
     openai_url: str = "https://api.openai.com/v1"
-    openai_key: SecretStr
-    api_key: SecretStr
+    openai_key: SecretStr | None = None
+    api_key: SecretStr | None = None
     request_timeout: int = 30
     ollama_timeout: int = 20
     openai_timeout: int = 30

@@ -3,11 +3,10 @@ from qdrant_client import QdrantClient, models
 from qdrant_client.models import PointStruct, VectorParams
 
 from rag.models import Chunk, SearchHit
-from src.rag.config import settings
 
 
 
-INSERT_BATCH_SIZE = settings.insert_batch_size
+POINT_BATCH_SIZE = 256
 NAMESPACE = uuid.UUID("6f1c2b7e-4d3a-4c8e-9b2f-1a5d7e9c0b34")
 
 
@@ -59,7 +58,7 @@ class VectorStore:
                 )
             )
 
-            if len(point_batch) >= INSERT_BATCH_SIZE:
+            if len(point_batch) >= POINT_BATCH_SIZE:
                 self.client.upsert(
                     collection_name=self.collection,
                     points=point_batch
