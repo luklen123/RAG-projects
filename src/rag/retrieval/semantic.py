@@ -1,4 +1,4 @@
-from rag.retrieval.semantic_store import VectorStore
+from rag.stores.vector_store import VectorStore
 from rag.embeddings import Embedder
 from rag.models import SearchHit
 

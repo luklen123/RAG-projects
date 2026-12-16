@@ -1,5 +1,5 @@
 from rag.models import SearchHit
-from stores.keyword_store import KeywordStore
+from rag.stores.keyword_store import KeywordStore
 
 
 
