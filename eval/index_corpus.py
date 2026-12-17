@@ -45,7 +45,7 @@ def load_corpus(path: Path) -> list[tuple[str, str]]:
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     
-    qdrant_client = QdrantClient(host=settings.QDRANT_HOST, port=settings.QDRANT_PORT)
+    qdrant_client = QdrantClient(host=settings.qdrant_host, port=settings.qdrant_port)
     reset_index(qdrant_client)
 
     keyword_store = KeywordStore(str(DB_PATH))
